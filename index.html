@@ -96,4 +96,8 @@ $('#closet').onclick=e=>{const m=e.target.closest('.match');if(m){const a=m.clos
  const b=e.target.closest('.flip');if(b)b.parentNode.querySelectorAll('img').forEach(i=>i.hidden=!i.hidden)};
 $$('#jump button').forEach(b=>b.onclick=()=>{if($('#group').value!=='type'){$('#group').value='type';render();run()}document.getElementById('sec-'+b.dataset.go)?.scrollIntoView({behavior:'smooth'})});
 if(location.protocol.startsWith('http'))fetch('closet.xlsx',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(x=>{$('.open').hidden=true;$('header p').textContent='Your wardrobe, wherever you are.';return load([],x)}).catch(()=>{$('#msg').textContent='Could not load closet.xlsx from the website.'});
+$('#closet').addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!location.protocol.startsWith('http'))return;
+ const src=i.getAttribute('src');
+ if(!i.dataset.path){i.dataset.path=src;if(src.includes('/')){i.src=src.slice(src.lastIndexOf('/')+1);return}}
+ const p=document.createElement('p');p.className='none';p.hidden=i.hidden;p.textContent='Missing on GitHub: '+decodeURI(i.dataset.path);i.replaceWith(p)},true);
 </script></body></html>
