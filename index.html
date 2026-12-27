@@ -372,14 +372,148 @@ dd { color: var(--ink); overflow-wrap: anywhere; }
   body { padding: 18px 12px 56px; }
   .rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 12px; padding: 24px 6px 8px; }
 }
+
+/* Refined wardrobe finish */
+:root {
+  color-scheme: light;
+  --wall: #f5f3ee;
+  --wall-2: #ebe7df;
+  --ink: #26332e;
+  --card: #fff;
+  --green: #1f4437;
+  --green-hover: #295948;
+  --brass: #b08a3e;
+  --brass-soft: rgba(176,138,62,.12);
+  --soft: #66736d;
+  --line: rgba(38,51,46,.12);
+  --shadow-sm: 0 2px 8px rgba(20,32,28,.045);
+  --shadow-md: 0 9px 22px rgba(20,32,28,.09);
+  --radius-card: 16px;
+  --radius-control: 11px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --wall: #121b18; --wall-2: #182420; --ink: #eef2f0;
+    --card: #1d2b26; --green: #467a67; --green-hover: #538f79;
+    --brass: #c49d4e; --brass-soft: rgba(196,157,78,.13);
+    --soft: #a7b8b0; --line: rgba(238,242,240,.12);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,.22);
+    --shadow-md: 0 10px 26px rgba(0,0,0,.32);
+  }
+}
+.rail { border-top: 3px solid var(--brass); border-image: none; padding-top: 24px; gap: 30px 18px; }
+article { border-radius: 12px 12px var(--radius-card) var(--radius-card); }
+article::before { border-width: 2px; width: 14px; height: 25px; top: -25px; opacity: .8; }
+article:hover { transform: translateY(-2px); }
+.pic, article > img { border-radius: 11px 11px 0 0; }
+.pic img, article > img { aspect-ratio: 1 / 1.08; }
+.card-body { padding: 12px 14px 15px; }
+summary { gap: 3px; }
+summary b { font-size: 1rem; }
+summary .brand { color: var(--ink); font-size: .78rem; font-weight: 650; letter-spacing: .015em; }
+summary span:not(.brand) { color: var(--soft); font-size: .82rem; }
+.pic .flip { width: 32px; height: 32px; opacity: .9; }
+.filter-tools { display:grid; grid-template-columns:minmax(220px,1.5fr) repeat(2,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+.search-wrap { position:relative; }
+.search-wrap input { width:100%; min-height:40px; padding:9px 13px 9px 38px; border:1px solid var(--line); border-radius:var(--radius-control); background:var(--wall); color:var(--ink); font:500 .92rem/1.2 system-ui,sans-serif; }
+.search-wrap input:focus-visible { outline:3px solid var(--brass); outline-offset:1px; }
+.search-wrap:before { content:'⌕'; position:absolute; left:13px; top:3px; color:var(--soft); font-size:1.5rem; }
+.filter-tools select { min-height:40px; }
+.stats { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+.stat { padding:7px 11px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--soft); font-size:.8rem; }
+.stat strong { color:var(--ink); font-variant-numeric:tabular-nums; }
+.filter-status { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:12px; color:var(--soft); font-size:.82rem; }
+#active-count { color:var(--green); font-weight:700; }
+#reset.has-filters { color:var(--green); border-color:var(--green); background:var(--brass-soft); }
+#fav-only.active { color:#fff; background:var(--green); border-color:var(--green); }
+.favorite { display:inline-flex; align-items:center; justify-content:center; min-width:32px; min-height:30px; padding:4px 8px; margin-bottom:8px; border-radius:999px; font-size:.78rem; }
+.favorite[aria-pressed="true"] { color:#805d18; border-color:var(--brass); background:var(--brass-soft); }
+.favorite .heart { font-size:1rem; line-height:1; }
+#jump button:disabled { opacity:.35; }
+button, select, input { -webkit-tap-highlight-color:transparent; }
+@media (max-width:700px) {
+  .filter-tools { grid-template-columns:1fr 1fr; }
+  .search-wrap { grid-column:1 / -1; }
+}
+@media (max-width:480px) {
+  body { padding:15px 10px 44px; }
+  .site-header { align-items:flex-start; }
+  .header-actions { width:100%; }
+  .open { width:100%; justify-content:center; }
+  .filter-panel { padding:13px 12px; }
+  nav.filters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 8px; }
+  .rail { gap:26px 10px; padding-inline:3px; }
+  .card-body { padding:10px 10px 12px; }
+  summary b { font-size:.9rem; }
+  summary span:not(.brand) { font-size:.75rem; }
+  .favorite { font-size:.72rem; }
+}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Weather and wardrobe analytics */
+.weather-panel,.analytics-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);box-shadow:var(--shadow-sm);padding:18px 20px;margin:18px 0}
+.weather-heading,.analytics-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.weather-heading h2,.analytics-heading h2{font-size:1.45rem;line-height:1.15}
+.weather-heading p,.analytics-heading p{color:var(--soft);font-size:.84rem;margin-top:5px}
+.weather-refresh{white-space:nowrap;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--wall);color:var(--ink);font-weight:600}
+.weather-current{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:14px 0;background:var(--wall);border-radius:13px}
+.weather-current-icon{font-size:2rem;line-height:1}
+.weather-current b,.weather-current small{display:block}.weather-current small{color:var(--soft);font-size:.82rem;margin-top:2px}
+.forecast-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.forecast-day{min-width:0;text-align:center;padding:12px 6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--wall)}
+.forecast-day .day{font-size:.76rem;font-weight:700}.forecast-day .date{font-size:.68rem;color:var(--soft)}
+.forecast-day .icon{font-size:1.55rem;margin:7px 0;line-height:1.2}.forecast-day .condition{font-size:.68rem;color:var(--soft);min-height:2.2em;line-height:1.2}
+.forecast-day .temps{display:flex;justify-content:center;gap:5px;font-size:.8rem;font-weight:700;margin-top:7px;font-variant-numeric:tabular-nums}.forecast-day .low{color:var(--soft);font-weight:500}
+.forecast-day .rain{font-size:.68rem;color:var(--green);margin-top:5px}.weather-source{font-size:.68rem;color:var(--soft);margin-top:10px}.forecast-loading{grid-column:1/-1;color:var(--soft);font-size:.85rem;padding:12px 0}
+.analytics-panel{margin:0 0 16px}.analytics-live{font-size:.75rem;color:var(--soft);padding:5px 9px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.analytics-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0}
+.analytics-metric{padding:11px 13px;border-radius:12px;background:var(--wall);border:1px solid var(--line)}
+.analytics-metric strong{display:block;font-size:1.35rem;line-height:1.2;font-variant-numeric:tabular-nums}.analytics-metric span{font-size:.74rem;color:var(--soft)}
+.analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.analytics-card{padding:13px 14px;border:1px solid var(--line);border-radius:13px}.analytics-card h3{font-size:.9rem;margin-bottom:11px}.analytics-row{display:grid;grid-template-columns:minmax(75px, .9fr) minmax(40px,1.6fr) 28px;gap:8px;align-items:center;margin:8px 0;font-size:.76rem}.analytics-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}.analytics-track{height:7px;border-radius:99px;background:var(--wall-2);overflow:hidden}.analytics-fill{height:100%;border-radius:99px;background:var(--green)}.analytics-value{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}.analytics-empty{font-size:.8rem;color:var(--soft)}
+@media(max-width:760px){.forecast-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.weather-panel,.analytics-panel{padding:14px 12px}.forecast-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.forecast-day{padding:10px 3px}.forecast-day .condition{font-size:.62rem}.analytics-grid{grid-template-columns:1fr}.weather-heading h2,.analytics-heading h2{font-size:1.25rem}.weather-refresh{font-size:.75rem;padding:7px 9px}}
+/* Compact, transparent forecast integrated into the header */
+.site-header{align-items:center;gap:18px 28px}
+.header-brand{flex:0 0 auto;min-width:230px}
+.header-weather{flex:1 1 620px;min-width:0;margin:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.weather-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.weather-title-line{display:flex;align-items:center;gap:16px;min-width:0}
+.weather-kicker{font-size:.68rem;letter-spacing:.13em;font-weight:700;color:var(--soft);white-space:nowrap}
+.header-weather .weather-current{margin:0;padding:0;background:transparent;border-radius:0;gap:8px;white-space:nowrap}
+.header-weather .weather-current-icon{font-size:1.35rem}
+.header-weather .weather-current b{font-size:.88rem;font-weight:650}
+.header-weather .weather-current small{display:none}
+.weather-meta{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.weather-meta p{font-size:.67rem;color:var(--soft);white-space:nowrap}
+.header-weather .weather-refresh{padding:2px 6px;border:0;background:transparent;color:var(--soft);font-size:1rem;line-height:1}
+.header-weather .forecast-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.header-weather .forecast-day{padding:3px 2px;border:0;border-radius:0;background:transparent}
+.header-weather .forecast-day .day{font-size:.72rem;font-weight:650}
+.header-weather .forecast-day .date{font-size:.62rem}
+.header-weather .forecast-day .icon{font-size:1.18rem;margin:2px 0}
+.header-weather .forecast-day .condition{display:none}
+.header-weather .forecast-day .temps{gap:5px;font-size:.73rem;margin-top:2px}
+.header-weather .forecast-day .rain{font-size:.61rem;margin-top:1px;color:var(--soft)}
+.header-weather .weather-source{font-size:.58rem;text-align:right;margin-top:1px}
+.header-weather .forecast-loading{padding:5px 0}
+@media(max-width:760px){.site-header{align-items:flex-start}.header-weather{flex-basis:100%;order:3}.header-brand{min-width:0}.header-actions{order:2}}
+@media(max-width:520px){.header-weather .weather-heading{align-items:flex-start}.weather-title-line{flex-wrap:wrap;gap:5px 12px}.weather-meta p{font-size:.6rem}.header-weather .forecast-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}.header-weather .forecast-day .temps{font-size:.66rem;gap:3px}.header-weather .forecast-day .icon{font-size:1rem}.header-weather .forecast-day .day{font-size:.65rem}}
 </style></head><body>
 <main>
   <header class="site-header">
-    <div>
+    <div class="header-brand">
       <div class="eyebrow">Wardrobe Catalogue</div>
       <h1>My closet</h1>
-      <p>Choose D:\Closet to load your latest photos and details.</p>
+      <p>Your wardrobe, wherever you are.</p>
     </div>
+    <section class="weather-panel header-weather" id="weather-panel" aria-label="Toronto seven-day weather">
+      <div class="weather-heading"><div class="weather-title-line"><span class="weather-kicker">TORONTO · 7-DAY FORECAST</span><span id="weather-current" class="weather-current"><span class="weather-current-icon">◌</span><span><b>Loading weather…</b><small>Fetching current conditions</small></span></span></div><div class="weather-meta"><p id="weather-updated">Loading forecast…</p><button type="button" class="weather-refresh" id="weather-refresh" aria-label="Refresh weather" title="Refresh weather">↻</button></div></div>
+      <div class="forecast-grid" id="forecast-grid" aria-live="polite"><div class="forecast-loading">Loading 7-day forecast…</div></div>
+      <p class="weather-source">Weather by Open-Meteo · °C</p>
+    </section>
     <div class="header-actions">
       <label class="open">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 4.5A1.5 1.5 0 0 1 3 3h3l1.3 1.5H13A1.5 1.5 0 0 1 14.5 6v6A1.5 1.5 0 0 1 13 13.5H3A1.5 1.5 0 0 1 1.5 12V4.5Z"/></svg>
@@ -390,6 +524,7 @@ dd { color: var(--ink); overflow-wrap: anywhere; }
   </header>
 
   <p id="msg" role="status"></p>
+
 
   <div id="controls" hidden>
     <div id="matching" hidden>
@@ -402,7 +537,23 @@ dd { color: var(--ink); overflow-wrap: anywhere; }
       <span>Tap any piece to inspect details or flip to the reverse side.</span>
     </div>
 
+    <div class="stats" id="stats" aria-label="Wardrobe overview"></div>
+    <section class="analytics-panel" id="analytics" aria-label="Wardrobe analytics">
+      <div class="analytics-heading"><div><div class="eyebrow">Your wardrobe at a glance</div><h2>Wardrobe analytics</h2><p>See how your collection is distributed across key attributes.</p></div><span class="analytics-live" id="analytics-total">Waiting for closet data</span></div>
+      <div class="analytics-metrics" id="analytics-metrics"></div>
+      <div class="analytics-grid" id="analytics-grid"></div>
+    </section>
+
     <div class="filter-panel">
+      <div class="filter-tools">
+        <div class="search-wrap"><input id="search" type="search" placeholder="Search name, brand, colour or fabric…" aria-label="Search wardrobe"></div>
+        <label class="sr-only" for="sort">Sort clothing</label>
+        <select id="sort" aria-label="Sort clothing">
+          <option value="default">Sort: Default</option><option value="name">Name A–Z</option><option value="brand">Brand A–Z</option>
+          <option value="warmth">Warmest first</option><option value="cool">Coolest first</option><option value="colour">Colour A–Z</option><option value="recent">Recently added</option>
+        </select>
+        <button type="button" id="fav-only" aria-pressed="false">♡ Favourites</button>
+      </div>
       <nav class="filters" aria-label="Filters">
         <label>Season
           <select data-f="season">
@@ -449,6 +600,7 @@ dd { color: var(--ink); overflow-wrap: anywhere; }
           </select>
         </label>
       </nav>
+      <div class="filter-status"><span id="active-count">No active filters</span><span id="result-count"></span></div>
       <button type="button" id="reset">Clear filters</button>
     </div>
 
@@ -494,6 +646,8 @@ const BANDS=[['t0',-99,0],['t1',0,10],['t2',10,18],['t3',18,25],['t4',25,99]];
 const SEASONS={'late spring to early fall':'spring summer fall','spring to fall':'spring summer fall','spring and fall':'spring fall','fall to spring':'fall winter spring'};
 function seasons(v){v=String(v||'').toLowerCase().trim();if(SEASONS[v])return SEASONS[v];const f=['spring','summer','fall','winter'].filter(x=>v.includes(x));return f.length&&!v.includes('all year')?f.join(' '):'spring summer fall winter'}
 let allRows=[],render;
+let favourites=new Set(),favouritesOnly=false;
+try{favourites=new Set(JSON.parse(localStorage.getItem('closet-favourites')||'[]'))}catch(e){}
 const colourOf=r=>String(r['Main Colour']||r.Colour||r['Colour and pattern']||''),fabricOf=r=>String(r.Fabric||r.Pattern||'');
 const list=v=>String(v).split(/[,;\/]+/).map(x=>x.trim()).filter(Boolean),key=v=>v.toLowerCase().replace(/\s+/g,'_'),title=v=>v.toLowerCase().replace(/^./,c=>c.toUpperCase());
 function options(id,values){const m=new Map();values.forEach(v=>m.set(key(v),title(v)));$(`[data-f=${id}]`).innerHTML='<option value="">Any</option>'+[...m].sort((a,b)=>a[1].localeCompare(b[1])).map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('')}
@@ -516,6 +670,7 @@ async function load(files,web){
    const b2=String(r['Back Photo']||'').trim().toLowerCase(),back=pics.has(b2)?b2:[...pics.keys()].find(k=>k.startsWith(stem+'_')&&/side\.\w+$/.test(k));if(back)used.add(back);
    const look=[colourOf(r),fabricOf(r)].filter(Boolean).join(', ');
    const alt=esc(look+' '+r.Type);
+   const brand=String(r.Brand||'').trim();
    let media=front?`<img src="${url(front)}" alt="${alt}">`:`<p class="none">Photo not found: ${esc(r['File name'])}</p>`;
    if(front&&back)media=`<div class="pic">${media}<img src="${url(pics.get(back))}" alt="${alt}, reverse side" hidden><button type="button" class="flip" aria-label="Show reverse side"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5h11M11 2.5 13.5 5 11 7.5M13.5 11h-11M5 8.5 2.5 11 5 13.5"/></svg></button></div>`;
    const d=String(r['Dress code']).toLowerCase();
@@ -527,26 +682,60 @@ async function load(files,web){
    const dl=[['Brand',r.Brand],['Colour',colourOf(r)],['Fabric / pattern',fabricOf(r)],['Wear for',r['Dress code']],['Season',r.Season],['Comfortable at',range],['Warmth',r.Warmth],['Rain or snow',r['Rain or snow friendly']],['Notes',r.Notes]].filter(([,v])=>String(v??'').trim()!=='').map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
    const type=String(r.Folder).toLowerCase().trim();
    const n=links.get(stem)?.size||0,btn=n?`<button type="button" class="match">Show matches (${n})</button>`:'';
-   return `<article data-id="${esc(stem)}" data-colour="${esc(list(colourOf(r)).map(key).join(' '))}" data-fabric="${esc(list(fabricOf(r)).map(key).join(' '))}" data-name="${esc(r.Type)}" data-type="${esc(type)}" data-occasion="${occ}" data-season="${seasons(r.Season)}" data-temp="${temp}" data-weather="${wet}">${media}<div class="card-body"><details><summary><b>${esc(r.Type)}</b><span>${esc(look)}</span></summary><dl>${dl}</dl></details>${btn}</div></article>`};
+   return `<article data-id="${esc(stem)}" data-colour="${esc(list(colourOf(r)).map(key).join(' '))}" data-fabric="${esc(list(fabricOf(r)).map(key).join(' '))}" data-name="${esc(r.Type)}" data-brand="${esc(brand)}" data-search="${esc([r.Type,brand,look,fabricOf(r)].join(' ').toLowerCase())}" data-type="${esc(type)}" data-occasion="${occ}" data-season="${seasons(r.Season)}" data-temp="${temp}" data-weather="${wet}">${media}<div class="card-body"><button type="button" class="favorite" aria-label="Toggle favourite" aria-pressed="${favourites.has(stem)}"><span class="heart">${favourites.has(stem)?'♥':'♡'}</span> ${favourites.has(stem)?'Saved':'Favourite'}</button><details><summary><b>${esc(r.Type)}</b>${brand?`<span class="brand">${esc(brand)}</span>`:''}<span>${esc(look)}</span></summary><dl>${dl}</dl></details>${btn}</div></article>`};
   const folder=r=>String(r.Folder).toLowerCase().trim();
-  const cards=new Map(rows.map(r=>[r,card(r)]));
+  allRows=rows;const cards=new Map(rows.map(r=>[r,card(r)]));
   render=()=>{const g=$('#group').value,of=r=>g==='type'?folder(r):title(list(g==='colour'?colourOf(r):fabricOf(r))[0]||'');
    const names=[...new Set(rows.map(of))];const order=g==='type'?[...new Set([...CATS,...names])]:names.sort();
-   $('#closet').innerHTML=order.map(c=>{const items=rows.filter(r=>of(r)===c);return items.length?`<section id="sec-${esc(key(c||'other'))}"><div class="sec-head"><h2>${esc(c?cap(c):'Other')}</h2><span class="sec-count">${items.length}</span></div><div class="rail">${items.map(r=>cards.get(r)).join('')}</div></section>`:''}).join('')};
+   const sorted=items=>{const mode=$('#sort').value;return [...items].sort((a,b)=>{const val=(r,k)=>String(r[k]??'').trim();const num=(r,k)=>parseFloat(val(r,k))||0;let x='',y='';if(mode==='name'){x=val(a,'Type');y=val(b,'Type')}else if(mode==='brand'){x=val(a,'Brand');y=val(b,'Brand')}else if(mode==='colour'){x=colourOf(a);y=colourOf(b)}else if(mode==='warmth'){return num(b,'Max °C')-num(a,'Max °C')}else if(mode==='cool'){return num(a,'Min °C')-num(b,'Min °C')}else if(mode==='recent'){x=val(a,'Date added')||val(a,'Date Added')||val(a,'Added');y=val(b,'Date added')||val(b,'Date Added')||val(b,'Added');return (Date.parse(y)||0)-(Date.parse(x)||0)}return x.localeCompare(y,undefined,{sensitivity:'base'})})};
+   $('#closet').innerHTML=order.map(c=>{const items=sorted(rows.filter(r=>of(r)===c));return items.length?`<section id="sec-${esc(key(c||'other'))}"><div class="sec-head"><h2>${esc(c?cap(c):'Other')}</h2><span class="sec-count">${items.length}</span></div><div class="rail">${items.map(r=>cards.get(r)).join('')}</div></section>`:''}).join('')};
   options('colour',rows.flatMap(r=>list(colourOf(r))));options('fabric',rows.flatMap(r=>list(fabricOf(r))));render();
   const extra=[...pics.keys()].filter(k=>!used.has(k));
   msg.textContent=[extra.length?`${extra.length} photo(s) not in the spreadsheet: ${extra.join(', ')}.`:'',bad.length?`Matches With names not found: ${bad.join(', ')}.`:''].join(' ');
   $('#controls').hidden=false;$('#jump').hidden=false;run();
  }catch(e){msg.textContent="Couldn't read the folder. Close Excel, then choose it again. ("+e.message+")"}
 }
-function run(){const S=$$('select[data-f]');let c=0;$$('article').forEach(a=>{const ok=(!only||only.has(a.dataset.id))&&S.every(s=>!s.value||a.dataset[s.dataset.f].split(' ').includes(s.value));a.hidden=!ok;if(ok)c++});
+function renderAnalytics(rows){
+ const distinct=(fn)=>new Set(rows.map(r=>String(fn(r)||'').trim()).filter(Boolean)).size;
+ const metric=(n,label)=>`<div class="analytics-metric"><strong>${n}</strong><span>${label}</span></div>`;
+ $('#analytics-total').textContent=`${rows.length} pieces analysed`;
+ $('#analytics-metrics').innerHTML=metric(rows.length,'Total pieces')+metric(distinct(r=>r.Brand),'Brands')+metric(distinct(r=>colourOf(r)),'Colour entries')+metric(distinct(r=>fabricOf(r)),'Fabric / pattern entries');
+ const count=(values)=>{const m=new Map();values.flatMap(v=>list(String(v||''))).forEach(v=>{const k=v.trim();if(k)m.set(k,(m.get(k)||0)+1)});return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,6)};
+ const dress=rows.flatMap(r=>{const d=String(r['Dress code']||'').toLowerCase();return [['Business',d.includes('business')],['Casual office',d.includes('office')],['Weekend',d.includes('weekend')],['Lounge',d.includes('lounge')]].filter(x=>x[1]).map(x=>x[0])});
+ const groups=[['By category',count(rows.map(r=>r.Folder))],['By colour',count(rows.map(colourOf))],['By season',count(rows.flatMap(r=>String(r.Season||'').trim()?seasons(r.Season).split(' '):[]))],['By fabric / pattern',count(rows.map(fabricOf))],['Top brands',count(rows.map(r=>r.Brand))],['By occasion',count(dress)]];
+ $('#analytics-grid').innerHTML=groups.map(([heading,items])=>`<div class="analytics-card"><h3>${heading}</h3>${items.length?items.map(([label,n])=>`<div class="analytics-row"><span class="analytics-label" title="${esc(label)}">${esc(label)}</span><div class="analytics-track"><div class="analytics-fill" style="width:${Math.max(2,n/Math.max(...items.map(x=>x[1]))*100)}%"></div></div><span class="analytics-value">${n}</span></div>`).join(''):'<p class="analytics-empty">No data available.</p>'}</div>`).join('');
+}
+function run(){
+ const S=$$('select[data-f]'),q=$('#search').value.trim().toLowerCase();let c=0,active=S.filter(s=>s.value).length+(q?1:0)+(favouritesOnly?1:0);
+ $$('article').forEach(a=>{const ok=(!only||only.has(a.dataset.id))&&S.every(s=>!s.value||a.dataset[s.dataset.f].split(' ').includes(s.value))&&(!q||a.dataset.search.includes(q))&&(!favouritesOnly||favourites.has(a.dataset.id));a.hidden=!ok;if(ok)c++});
  $$('section').forEach(x=>{const vis=x.querySelectorAll('article:not([hidden])').length;x.hidden=!vis;const sc=x.querySelector('.sec-count');if(sc)sc.textContent=vis+(vis===1?' piece':' pieces')});
- $('#count').textContent=c+(c===1?' piece':' pieces');$('#empty').hidden=c>0;$$('#jump button').forEach(b=>b.disabled=!$$(`article[data-type="${b.dataset.go}"]:not([hidden])`).length);$('#matching').hidden=!only}
+ $('#count').textContent=c+(c===1?' piece':' pieces');$('#result-count').textContent=`${c} matching ${c===1?'piece':'pieces'}`;$('#empty').hidden=c>0;$$('#jump button').forEach(b=>b.disabled=!$$(`article[data-type="${b.dataset.go}"]:not([hidden])`).length);$('#matching').hidden=!only;
+ $('#active-count').textContent=active?`${active} active filter${active===1?'':'s'}`:'No active filters';$('#reset').classList.toggle('has-filters',active>0);$('#fav-only').classList.toggle('active',favouritesOnly);$('#fav-only').setAttribute('aria-pressed',String(favouritesOnly));
+ $('#stats').innerHTML=`<span class="stat"><strong>${allRows.length}</strong> total pieces</span>`+CATS.map(k=>{const n=allRows.filter(r=>String(r.Folder).toLowerCase().trim()===k).length;return n?`<span class="stat"><strong>${n}</strong> ${cap(k)}</span>`:''}).join('')+`<span class="stat"><strong>${favourites.size}</strong> favourites</span>`;
+ renderAnalytics(allRows);
+}
+const weatherText={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Heavy freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Rain showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with hail'};
+const weatherIcon=code=>code===0?'☀️':[1,2].includes(code)?'🌤️':code===3?'☁️':[45,48].includes(code)?'🌫️':[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)?'🌧️':[71,73,75,77,85,86].includes(code)?'❄️':'⛈️';
+async function loadTorontoWeather(){
+ const grid=$('#forecast-grid'),current=$('#weather-current'),updated=$('#weather-updated');
+ try{
+  const url='https://api.open-meteo.com/v1/forecast?latitude=43.6532&longitude=-79.3832&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&current=temperature_2m,apparent_temperature,weather_code&temperature_unit=celsius&timezone=America%2FToronto&forecast_days=7';
+  const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw new Error('Weather service unavailable');const data=await res.json();
+  const d=data.daily,fmt=new Intl.DateTimeFormat('en-CA',{weekday:'short',timeZone:'America/Toronto'}),dateFmt=new Intl.DateTimeFormat('en-CA',{month:'short',day:'numeric',timeZone:'America/Toronto'});
+  current.innerHTML=`<span class="weather-current-icon">${weatherIcon(data.current.weather_code)}</span><span><b>${Math.round(data.current.temperature_2m)}°C · ${weatherText[data.current.weather_code]||'Current conditions'}</b><small>Feels like ${Math.round(data.current.apparent_temperature)}°C in Toronto</small></span>`;
+  grid.innerHTML=d.time.map((date,i)=>{const dt=new Date(date+'T12:00:00');const day=i===0?'Today':fmt.format(dt),label=weatherText[d.weather_code[i]]||'Conditions';const rain=d.precipitation_probability_max?.[i];return `<div class="forecast-day"><div class="day">${day}</div><div class="date">${dateFmt.format(dt)}</div><div class="icon" aria-hidden="true">${weatherIcon(d.weather_code[i])}</div><div class="condition">${label}</div><div class="temps"><span>${Math.round(d.temperature_2m_max[i])}°</span><span class="low">${Math.round(d.temperature_2m_min[i])}°</span></div>${rain!=null?`<div class="rain">☂ ${rain}%</div>`:''}</div>`}).join('');
+  updated.textContent='Updated '+new Intl.DateTimeFormat('en-CA',{hour:'numeric',minute:'2-digit',timeZone:'America/Toronto'}).format(new Date())+' · Toronto, Ontario';
+ }catch(err){current.innerHTML='<span class="weather-current-icon">🌡️</span><span><b>Weather forecast unavailable</b><small>Check your internet connection and try refreshing.</small></span>';grid.innerHTML='<div class="forecast-loading">The 7-day forecast could not be loaded right now.</div>';updated.textContent='Live forecast requires an internet connection.'}
+}
+$('#weather-refresh').onclick=loadTorontoWeather;loadTorontoWeather();
+
 $('#all').onclick=()=>{only=null;run()};
+$('#search').oninput=run;$('#sort').onchange=()=>{render();run()};
+$('#fav-only').onclick=()=>{favouritesOnly=!favouritesOnly;run()};
 $('#group').onchange=()=>{render();run()};
 $('#folder').onchange=e=>{load([...e.target.files]);};
-$$('select[data-f]').forEach(s=>s.onchange=run);$('#reset').onclick=()=>{only=null;$$('select[data-f]').forEach(s=>s.value='');run()};
-$('#closet').onclick=e=>{const m=e.target.closest('.match');if(m){const a=m.closest('article');only=new Set([a.dataset.id,...links.get(a.dataset.id)]);$$('select[data-f]').forEach(s=>s.value='');$('#who').textContent=a.dataset.name;run();$('#matching').scrollIntoView();return}
+$$('select[data-f]').forEach(s=>s.onchange=run);$('#reset').onclick=()=>{only=null;favouritesOnly=false;$('#search').value='';$$('select[data-f]').forEach(s=>s.value='');run()};
+$('#closet').onclick=e=>{const f=e.target.closest('.favorite');if(f){const a=f.closest('article'),id=a.dataset.id;if(favourites.has(id))favourites.delete(id);else favourites.add(id);try{localStorage.setItem('closet-favourites',JSON.stringify([...favourites]))}catch(e){}f.setAttribute('aria-pressed',String(favourites.has(id)));f.innerHTML=`<span class="heart">${favourites.has(id)?'♥':'♡'}</span> ${favourites.has(id)?'Saved':'Favourite'}`;run();return}const m=e.target.closest('.match');if(m){const a=m.closest('article');only=new Set([a.dataset.id,...links.get(a.dataset.id)]);$$('select[data-f]').forEach(s=>s.value='');$('#who').textContent=a.dataset.name;run();$('#matching').scrollIntoView();return}
  const b=e.target.closest('.flip');if(b)b.parentNode.querySelectorAll('img').forEach(i=>i.hidden=!i.hidden)};
 $$('#jump button').forEach(b=>b.onclick=()=>{if($('#group').value!=='type'){$('#group').value='type';render();run()}document.getElementById('sec-'+b.dataset.go)?.scrollIntoView({behavior:'smooth'})});
 if(location.protocol.startsWith('http'))fetch('closet.xlsx',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(x=>{$('.open').hidden=true;$('header p').textContent='Your wardrobe, wherever you are.';return load([],x)}).catch(()=>{$('#msg').textContent='Could not load closet.xlsx from the website.'});
