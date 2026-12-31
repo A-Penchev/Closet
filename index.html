@@ -533,6 +533,60 @@ nav.filters label{text-transform:none;letter-spacing:0;font-size:.8rem}
 #jump button span{margin-left:4px;opacity:.6;font-weight:500}
 @media(max-width:900px){nav.filters{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:700px){.site-header{grid-template-columns:1fr;gap:14px;padding:18px 14px}.filter-tools{grid-template-columns:1fr}nav.filters{grid-template-columns:repeat(2,minmax(0,1fr))}#jump{justify-content:flex-start}.closet-actions button{flex:1}}
+</style><style>
+.filter-panel{border:0;box-shadow:var(--shadow-md)}
+#more{display:none}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#chips:empty{display:none}
+#chips button{border-radius:999px;background:var(--brass-soft);border-color:var(--brass);white-space:pre}
+article{box-shadow:var(--shadow-md);border-color:transparent}
+article img{cursor:zoom-in}
+.match{min-height:36px}
+#empty button{margin-top:12px}
+.closet-actions button{min-height:44px;padding-inline:20px;border-radius:999px}
+#outfit-open{background:var(--green);color:#fff;border-color:var(--green)}
+dialog::backdrop{background:rgba(10,20,16,.65)}
+#zoom{margin:auto;border:0;border-radius:16px;padding:12px;background:var(--card);color:var(--ink);text-align:center;max-width:94vw}
+#zoom img{display:block;max-width:min(88vw,720px);max-height:74dvh;background:#fff;border-radius:8px}
+#zoom p{margin:8px 0;font-weight:600}
+@media(max-width:600px){
+ #more{display:inline-flex;min-height:40px}
+ body:not(.show-filters) nav.filters,body:not(.show-filters) .filter-tools select{display:none}
+ .search-wrap{grid-column:1/-1}#more{grid-column:1/-1}
+ select,.search-wrap input{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style><style>
+article::before{display:none!important}
+.rail{border:0!important;padding:6px 0 0!important;gap:18px 12px!important}
+#closet section{margin-top:28px}
+article{box-shadow:0 1px 3px rgba(20,32,28,.07);border-radius:10px!important}
+article:hover{transform:none;box-shadow:var(--shadow-sm)}
+.pic,article>img{border-radius:10px 10px 0 0!important;border-bottom:0}
+.card-body{padding:9px 10px 11px!important}
+summary span:not(.brand){display:none}
+.weather-panel{padding:10px 14px!important}
+.weather-panel .weather-kicker,.weather-panel .weather-current small{display:none}
+.weather-panel .weather-current{margin:0!important;padding:0!important;background:none!important}
+.weather-panel .weather-current-icon{font-size:1.4rem}
+.weather-panel:not(.open) :is(.forecast-grid,.weather-source,.weather-meta){display:none!important}
+#week{background:transparent;color:inherit;border-color:currentColor;min-height:36px;margin-left:auto;white-space:nowrap}
+#week:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.weather-panel .weather-heading{display:block!important}
+.weather-title-line{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:8px 14px;width:100%}
+.weather-panel.open .forecast-grid{margin-top:10px}
+</style><style>
+#jump{width:fit-content;max-width:100%;margin-inline:0!important}
+.closet-actions{justify-content:flex-start!important;margin-inline:0!important}
+#suggest-open{background:transparent!important;color:var(--ink)!important;border:2px solid var(--green)!important}
+@media(min-width:1080px){.closet-actions{justify-content:flex-end!important;width:max-content;margin:-50px 0 0 auto!important;padding:0}.closet-actions button{min-height:44px}}
+</style><style>
+#more{display:inline-flex;min-height:40px}
+body:not(.show-filters) nav.filters{display:none}
+@media(min-width:701px){.filter-tools{grid-template-columns:minmax(220px,1fr) 190px auto}#more{padding-inline:20px}}
+@media(prefers-color-scheme:dark){
+ .match{color:var(--ink)!important;border-color:var(--green)!important}
+ .match:hover{background:var(--green)!important}
+}
 </style></head><body>
 <main>
   <header class="site-header">
@@ -699,8 +753,8 @@ async function load(files,web){
    const look=[colourOf(r),fabricOf(r)].filter(Boolean).join(', ');
    const alt=esc(look+' '+r.Type);
    const brand=String(r.Brand||'').trim();
-   let media=front?`<img src="${url(front)}" alt="${alt}">`:`<p class="none">Photo not found: ${esc(r['File name'])}</p>`;
-   if(front&&back)media=`<div class="pic">${media}<img src="${url(pics.get(back))}" alt="${alt}, reverse side" hidden><button type="button" class="flip" aria-label="Show reverse side"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5h11M11 2.5 13.5 5 11 7.5M13.5 11h-11M5 8.5 2.5 11 5 13.5"/></svg></button></div>`;
+   let media=front?`<img loading="lazy" decoding="async" src="${url(front)}" alt="${alt}">`:`<p class="none">Photo not found: ${esc(r['File name'])}</p>`;
+   if(front&&back)media=`<div class="pic">${media}<img loading="lazy" decoding="async" src="${url(pics.get(back))}" alt="${alt}, reverse side" hidden><button type="button" class="flip" aria-label="Show reverse side"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5h11M11 2.5 13.5 5 11 7.5M13.5 11h-11M5 8.5 2.5 11 5 13.5"/></svg></button></div>`;
    const d=String(r['Dress code']).toLowerCase();
    const occ=[['business','business'],['office','casual office'],['weekend','weekend'],['lounge','lounge']].filter(x=>d.includes(x[1])).map(x=>x[0]).join(' ');
    const lo=r['Min °C']===''?-99:+r['Min °C'],hi=r['Max °C']===''?99:+r['Max °C'];
@@ -756,17 +810,17 @@ async function load(files,web){
   options('colour',rows.flatMap(r=>list(colourOf(r))));
   const colourSelect=$('[data-f=colour]');const colourOptions=[...colourSelect.options].slice(1).sort((a,b)=>colourCompare(a.textContent,b.textContent));colourOptions.forEach(o=>colourSelect.appendChild(o));options('fabric',rows.flatMap(r=>list(fabricOf(r))));render();
   const extra=[...pics.keys()].filter(k=>!used.has(k));
-  msg.textContent=[extra.length?`${extra.length} photo(s) not in the spreadsheet: ${extra.join(', ')}.`:'',bad.length?`Matches With names not found: ${bad.join(', ')}.`:''].join(' ');
-  $('#controls').hidden=false;$('#jump').hidden=false;$('#weather-panel').hidden=false;$('#weather-panel').style.display='block';if($('.header-actions'))$('.header-actions').hidden=true;if(!weatherStarted){weatherStarted=true;loadTorontoWeather()}run();
+  msg.textContent=['',bad.length?`Matches With names not found: ${bad.join(', ')}.`:''].join(' ');
+  $('#controls').hidden=false;$('#jump').hidden=false;$('#weather-panel').hidden=false;$('#weather-panel').style.display='block';if($('.header-actions'))$('.header-actions').hidden=true;if(!weatherStarted){weatherStarted=true;loadTorontoWeather()}uxRestore();run();
  }catch(e){msg.textContent="Couldn't read the folder. Close Excel, then choose it again. ("+e.message+")"}
 }
-function run(){
+function run(){queueMicrotask(uxSync);
  const S=$$('select[data-f]'),q=$('#search').value.trim().toLowerCase();let c=0,active=S.filter(s=>s.value).length+(q?1:0);
  $$('article').forEach(a=>{const ok=(!only||only.has(a.dataset.id))&&S.every(s=>!s.value||a.dataset[s.dataset.f].split(' ').includes(s.value))&&(!q||a.dataset.search.includes(q));a.hidden=!ok;if(ok)c++});
  $('#closet').querySelectorAll(':scope > section').forEach(x=>{const vis=x.querySelectorAll('article:not([hidden])').length;x.hidden=!vis;const sc=x.querySelector('.sec-count');if(sc)sc.textContent=vis+(vis===1?' piece':' pieces')});
  $('#count').textContent=c+(c===1?' piece':' pieces');$('#result-count').textContent=`${c} matching ${c===1?'piece':'pieces'}`;$('#empty').hidden=c>0;$$('#jump button').forEach(b=>b.disabled=!$$(`article[data-type="${b.dataset.go}"]:not([hidden])`).length);$('#matching').hidden=!only;
  $('#active-count').textContent=active?`${active} active filter${active===1?'':'s'}`:'No active filters';$('#reset').classList.toggle('has-filters',active>0);
- $$('#jump button').forEach(b=>{const n=allRows.filter(r=>String(r.Folder).toLowerCase().trim()===b.dataset.go).length;let c=b.querySelector('span');if(!c){c=document.createElement('span');b.append(c)}c.textContent=n});$('#stats').innerHTML=`<span class="stat"><strong>${allRows.length}</strong> total pieces</span>`+CATS.map(k=>{const n=allRows.filter(r=>String(r.Folder).toLowerCase().trim()===k).length;return n?`<span class="stat"><strong>${n}</strong> ${cap(k)}</span>`:''}).join('');
+ $$('#jump button').forEach(b=>{const n=$$(`#closet article[data-type="${b.dataset.go}"]`).length;let c=b.querySelector('span');if(!c){c=document.createElement('span');b.append(c)}c.textContent=n});$('#stats').innerHTML=`<span class="stat"><strong>${allRows.length}</strong> total pieces</span>`+CATS.map(k=>{const n=allRows.filter(r=>String(r.Folder).toLowerCase().trim()===k).length;return n?`<span class="stat"><strong>${n}</strong> ${cap(k)}</span>`:''}).join('');
 
 }
 const weatherText={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Heavy freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Rain showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with hail'};
@@ -877,7 +931,7 @@ function sanitize(choices){const out={};for(const [slot] of SLOTS){if(slot==='ac
 function saved(){try{const a=JSON.parse(localStorage.getItem('closet-outfits')||'[]');return Array.isArray(a)?a:[]}catch{return []}}
 function save(choices,name){const clean=sanitize(choices);if(!Object.keys(clean).length)return false;try{const a=saved();a.push({name,choices:clean});localStorage.setItem('closet-outfits',JSON.stringify(a));renderSaved();return true}catch{return false}}
 function imageFor(id){const a=[...$$('#closet article')].find(x=>x.dataset.id===id);return a?.querySelector('img')?.src||''}
-function tile(id){const r=rowFor(id),src=imageFor(id);return `<img src="${esc(src)}" alt="${esc(r?.Type||'Clothing')}"><span>${esc(r?.Type||'Clothing')}</span>`}
+function tile(id){const r=rowFor(id),src=imageFor(id);return `<img loading="lazy" decoding="async" src="${esc(src)}" alt="${esc(r?.Type||'Clothing')}"><span>${esc(r?.Type||'Clothing')}</span>`}
 function renderSaved(){$('#saved-outfits').innerHTML=saved().map((o,i)=>`<div class="saved-row"><button data-load="${i}" type="button">${esc(o.name)}</button><button data-delete="${i}" type="button">✕</button></div>`).join('')||'<p>No saved outfits yet.</p>'}
 function refreshOutfitFields(){renderStudio()}
 function renderStudio(){if(!$('#studio-tabs'))return;const cat=catOf(activeSlot);$('#studio-tabs').innerHTML=[...new Set(SLOTS.map(([k])=>catOf(k)))].map(c=>`<button type="button" data-cat="${c}" class="${cat===c?'active':''}">${cap(c)}</button>`).join('');
@@ -914,7 +968,7 @@ $('#suggest-open').onclick=()=>{$('#weather-dialog').showModal();showWeather()};
 $('#weather-customize').onclick=()=>{picks=sanitize(weatherPicks);$('#weather-dialog').close();$('#studio').showModal();renderStudio()};$('#weather-save').onclick=()=>{if(!save(weatherPicks,'Weather outfit'))alert('No outfit to save.')};
 $('#to-top').onclick=()=>scrollTo({top:0,behavior:'smooth'});addEventListener('scroll',()=>$('#to-top').classList.toggle('visible',scrollY>500),{passive:true});
 $('#all').onclick=()=>{only=null;run()};
-$('#search').oninput=run;$('#sort').onchange=()=>{render();run()};
+let st;$('#search').oninput=()=>{clearTimeout(st);st=setTimeout(run,120)};$('#sort').onchange=()=>{render();run()};
 $('#group').onchange=()=>{render();run()};
 $('#folder').onchange=e=>{load([...e.target.files]);};
 $$('select[data-f]').forEach(s=>s.onchange=run);$('#reset').onclick=()=>{only=null;$('#search').value='';$$('select[data-f]').forEach(s=>s.value='');run()};
@@ -926,4 +980,31 @@ $('#closet').addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'|
  const src=i.getAttribute('src');
  if(!i.dataset.path){i.dataset.path=src;if(src.includes('/')){i.src=src.slice(src.lastIndexOf('/')+1);return}}
  const p=document.createElement('p');p.className='none';p.hidden=i.hidden;p.textContent='Missing on GitHub: '+decodeURI(i.dataset.path);i.replaceWith(p)},true);
+
+const UX='closet-view';
+function uxSync(){
+ const box=$('#chips'),on=$$('select[data-f]').filter(s=>s.value);box.textContent='';
+ const chip=(t,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t+'  ✕';b.setAttribute('aria-label','Remove filter '+t);b.onclick=()=>{fn();run()};box.append(b)};
+ on.forEach(s=>chip(s.selectedOptions[0].textContent.trim(),()=>s.value=''));
+ if($('#search').value.trim())chip('“'+$('#search').value.trim()+'”',()=>$('#search').value='');
+ $('#more').textContent=(document.body.classList.contains('show-filters')?'Hide filters':'Filters')+(on.length?` (${on.length})`:'');
+ try{localStorage.setItem(UX,JSON.stringify({sort:$('#sort').value,group:$('#group').value,f:Object.fromEntries(on.map(s=>[s.dataset.f,s.value]))}))}catch{}
+}
+function uxRestore(){
+ try{const p=JSON.parse(localStorage.getItem(UX));if(!p)return;
+  const set=(el,v)=>{if(el&&[...el.options].some(o=>o.value===v))el.value=v};
+  set($('#sort'),p.sort);set($('#group'),p.group);$$('select[data-f]').forEach(s=>set(s,p.f?.[s.dataset.f]||''));render()}catch{}
+}
+$('.filter-tools').insertAdjacentHTML('beforeend','<button type="button" id="more" aria-expanded="false">Filters</button>');
+$('.filter-panel').insertAdjacentHTML('afterend','<div id="chips" aria-label="Active filters"></div>');
+$('#more').onclick=e=>{e.currentTarget.setAttribute('aria-expanded',document.body.classList.toggle('show-filters'));uxSync()};
+const clr=document.createElement('button');clr.type='button';clr.textContent='Clear all filters';clr.onclick=()=>$('#reset').click();$('#empty').append(document.createElement('br'),clr);
+document.body.insertAdjacentHTML('beforeend','<dialog id="zoom" aria-label="Photo"><img alt=""><p></p><button type="button">Close</button></dialog>');
+const zoom=$('#zoom');zoom.onclick=()=>zoom.close();
+$('#closet').addEventListener('click',e=>{const i=e.target.closest('article img');if(!i)return;const z=zoom.querySelector('img');z.src=i.src;z.alt=i.alt;zoom.querySelector('p').textContent=i.closest('article').dataset.name;zoom.showModal()});
+addEventListener('keydown',e=>{const q=$('#search');if(e.key==='/'&&!$('#controls').hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!$('dialog[open]')){e.preventDefault();q.focus()}else if(e.key==='Escape'&&document.activeElement===q&&q.value){e.preventDefault();q.value='';run()}});
+$('#search').placeholder='Search your closet';
+
+$('.weather-title-line').insertAdjacentHTML('beforeend','<button type="button" id="week" aria-expanded="false">Show week</button>');
+$('#week').onclick=e=>{const o=$('#weather-panel').classList.toggle('open');e.currentTarget.textContent=o?'Hide week':'Show week';e.currentTarget.setAttribute('aria-expanded',o)};
 </script></body></html>
