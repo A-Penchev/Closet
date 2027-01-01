@@ -824,7 +824,7 @@ async function load(files,web){
   allRows=rows;const cards=new Map(rows.map(r=>[r,card(r)]));
   render=()=>{const g=$('#group').value,of=r=>groupLabel(r,g);
    const names=[...new Set(rows.map(of))];const order=g==='type'?[...new Set([...CATS,...names])]:g==='colour'?names.sort(colourCompare):g==='season'?names.sort((a,b)=>['Spring','Summer','Fall','Winter','All year'].indexOf(a)-['Spring','Summer','Fall','Winter','All year'].indexOf(b)):names.sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
-   const sorted=items=>{const mode=$('#sort').value;return [...items].sort((a,b)=>{const val=(r,k)=>String(r[k]??'').trim();const num=(r,k)=>parseFloat(val(r,k))||0;let x='',y='';if(mode==='name'){x=val(a,'Type');y=val(b,'Type')}else if(mode==='brand'){x=val(a,'Brand');y=val(b,'Brand')}else if(mode==='colour'){return colourCompare(colourOf(a),colourOf(b))}else if(mode==='warmth'){return num(b,'Max °C')-num(a,'Max °C')}else if(mode==='cool'){return num(a,'Min °C')-num(b,'Min °C')}else if(mode==='recent'){x=val(a,'Date added')||val(a,'Date Added')||val(a,'Added');y=val(b,'Date added')||val(b,'Date Added')||val(b,'Added');return (Date.parse(y)||0)-(Date.parse(x)||0)}return x.localeCompare(y,undefined,{sensitivity:'base'})})};
+   const sorted=items=>{const mode=$('#sort').value;return [...items].sort((a,b)=>{if(mode==='default')return typeCompare(a,b);const val=(r,k)=>String(r[k]??'').trim();const num=(r,k)=>parseFloat(val(r,k))||0;let x='',y='';if(mode==='name'){x=val(a,'Type');y=val(b,'Type')}else if(mode==='brand'){x=val(a,'Brand');y=val(b,'Brand')}else if(mode==='colour'){return colourCompare(colourOf(a),colourOf(b))}else if(mode==='warmth'){return num(b,'Max °C')-num(a,'Max °C')}else if(mode==='cool'){return num(a,'Min °C')-num(b,'Min °C')}else if(mode==='recent'){x=val(a,'Date added')||val(a,'Date Added')||val(a,'Added');y=val(b,'Date added')||val(b,'Date Added')||val(b,'Added');return (Date.parse(y)||0)-(Date.parse(x)||0)}return x.localeCompare(y,undefined,{sensitivity:'base'})})};
    $('#closet').innerHTML=order.map(c=>{const items=sorted(rows.filter(r=>of(r)===c));return items.length?`<section id="sec-${esc(key(c||'other'))}"><div class="sec-head"><h2>${esc(c?cap(c):'Other')}</h2><span class="sec-count">${items.length}</span></div><div class="rail">${items.map(r=>cards.get(r)).join('')}</div></section>`:''}).join('')};
   options('colour',rows.flatMap(r=>list(colourOf(r))));
   const colourSelect=$('[data-f=colour]');const colourOptions=[...colourSelect.options].slice(1).sort((a,b)=>colourCompare(a.textContent,b.textContent));colourOptions.forEach(o=>colourSelect.appendChild(o));options('fabric',rows.flatMap(r=>list(fabricOf(r))));render();
@@ -866,6 +866,17 @@ async function loadTorontoWeather(){
 $('#weather-refresh').onclick=loadTorontoWeather;
 
 
+// Default order: like types together. Each entry is [pattern, position]; the first matching pattern wins.
+const TYPE_ORDER=[
+ [/sweat ?shorts/,40],[/sweat ?pants|jogger|track ?pants/,45],
+ [/sweatshirt|crew.?neck sweat/,21],[/hoodie/,22],[/cardigan/,23],[/sweater|pullover|jumper|quarter.?zip|half.?zip/,20],
+ [/tank/,1],[/\bt.?shirt|\btee\b/,2],[/polo/,3],[/jersey/,4],[/dress shirt/,6],[/overshirt|flannel/,7],[/shirt/,5],
+ [/shorts/,40],[/jeans|denim pant/,41],[/chino|khaki/,42],[/suit (trousers|pants)/,44],[/trousers|pants/,43],
+ [/vest|gilet/,50],[/blazer|suit jacket/,53],[/parka|puffer/,55],[/coat/,54],[/jacket|windbreaker|bomber/,52],
+ [/sandal|slide|flip.?flop/,60],[/sneaker|trainer|running/,61],[/loafer/,62],[/boot/,64],[/dress shoe|oxford|derby|shoe/,63],
+ [/belt/,70],[/hat|\bcap\b|toque|beanie/,71],[/scarf/,72],[/glove/,73],[/\btie\b/,74],[/watch/,75]];
+const typeRank=r=>(TYPE_ORDER.find(([p])=>p.test(String(r.Type||'').toLowerCase()))||[0,99])[1];
+const typeCompare=(a,b)=>typeRank(a)-typeRank(b)||String(a.Type||'').trim().localeCompare(String(b.Type||'').trim(),undefined,{sensitivity:'base'})||String(colourOf(a)).localeCompare(String(colourOf(b)));
 let weatherRules=false,dressFilter='';
 const SLOTS=[['tops','Base top'],['tops2','Top layer'],['bottoms','Bottoms'],['shoes','Shoes'],['outerwear','Light outerwear'],['outerwear2','Outer jacket'],['accessories','Accessories (multiple)']];
 const catOf=k=>k.replace(/2$/,'');let picks={},activeSlot='tops',weatherPicks={},weatherIndex=0;
@@ -950,7 +961,7 @@ function tile(id){const r=rowFor(id),src=imageFor(id);return `<img loading="lazy
 function renderSaved(){$('#saved-outfits').innerHTML=saved().map((o,i)=>`<div class="saved-row"><button data-load="${i}" type="button">${esc(o.name)}</button><button data-delete="${i}" type="button">✕</button></div>`).join('')||'<p>No saved outfits yet.</p>'}
 function refreshOutfitFields(){renderStudio()}
 function renderStudio(){if(!$('#studio-tabs'))return;const cat=catOf(activeSlot);$('#studio-tabs').innerHTML=[...new Set(SLOTS.map(([k])=>catOf(k)))].map(c=>`<button type="button" data-cat="${c}" class="${cat===c?'active':''}">${cap(c)}</button>`).join('');
- const q=$('#studio-search').value.toLowerCase().trim();const items=allRows.filter(r=>String(r.Folder).toLowerCase().trim()===cat&&[r.Type,r.Brand,colourOf(r)].join(' ').toLowerCase().includes(q)&&(!dressFilter||String(r['Dress code']||'').toLowerCase().includes('business')===(dressFilter==='business')));
+ const q=$('#studio-search').value.toLowerCase().trim();const items=allRows.filter(r=>String(r.Folder).toLowerCase().trim()===cat&&[r.Type,r.Brand,colourOf(r)].join(' ').toLowerCase().includes(q)&&(!dressFilter||String(r['Dress code']||'').toLowerCase().includes('business')===(dressFilter==='business'))).sort(typeCompare);
  $('#studio-items').innerHTML=items.map(r=>{const id=rowId(r),ok=allowed(picks,activeSlot,id);return `<button type="button" class="photo-choice" data-pick="${esc(id)}" ${ok?'':'disabled'} title="${ok?'Add to outfit':'Unavailable for this layer or already selected'}">${tile(id)}</button>`}).join('')||'<p>No pieces match.</p>';
  $('#studio-hint').textContent=activeSlot==='tops2'?'Top layer: sweaters, cardigans and hoodies. Leave empty for a single layer.':activeSlot==='outerwear2'?'Choose an outer jacket after selecting lightweight outerwear first.':activeSlot==='tops'?'Base top: shirts, T-shirts, tanks and polos.':activeSlot==='accessories'?'Add multiple accessories, one per kind (belt, hat, scarf, etc.). Belts require belt-loop bottoms.':'Select a photo to fill the highlighted slot.';
  $('#studio-preview').innerHTML=preview(picks,true);renderSaved()}
