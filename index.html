@@ -660,16 +660,6 @@ article .match:hover{background:var(--green-hover)!important}
             <option value="winter">Winter</option>
           </select>
         </label>
-        <label>Temperature
-          <select data-f="temp">
-            <option value="">Any</option>
-            <option value="t0">Below 0°C</option>
-            <option value="t1">0 to 10°C</option>
-            <option value="t2">10 to 18°C</option>
-            <option value="t3">18 to 25°C</option>
-            <option value="t4">Above 25°C</option>
-          </select>
-        </label>
         <label>Weather
           <select data-f="weather">
             <option value="">Any</option>
@@ -687,6 +677,7 @@ article .match:hover{background:var(--green-hover)!important}
           </select>
         </label>
         <label>Colour<select data-f="colour"></select></label>
+        <label>Goes with<select data-f="pair"></select></label>
         <label>Fabric / pattern<select data-f="fabric"></select></label>
         <label>Group by
           <select id="group">
@@ -751,6 +742,21 @@ function seasons(v){v=String(v||'').toLowerCase().trim();if(SEASONS[v])return SE
 let allRows=[],render;
 const colourOf=r=>String(r['Main Colour']||r.Colour||r['Colour and pattern']||''),fabricOf=r=>String(r.Fabric||r.Pattern||'');
 const list=v=>String(v).split(/[,;\/]+/).map(x=>x.trim()).filter(Boolean),key=v=>v.toLowerCase().replace(/\s+/g,'_'),title=v=>v.toLowerCase().replace(/^./,c=>c.toUpperCase());
+// Which colours go together: neutrals go with anything; others pair with neighbours or opposites on the wheel.
+const NEUTRAL=/black|white|gr[ae]y|charcoal|beige|cream|ivory|tan\b|khaki|taupe|stone|oatmeal|silver|brown|camel|denim|navy|olive/;
+const HUES=[[/burgundy|maroon|wine|red/,0],[/coral|rust|orange|peach/,60],[/yellow|gold|mustard/,120],[/teal|turquoise|aqua/,210],[/green|sage|mint|olive/,180],[/blue|navy|denim/,240],[/purple|violet|lavender|lilac|plum/,300],[/pink|magenta|fuchsia|rose/,340]];
+const hueOf=name=>{const h=HUES.find(([p])=>p.test(name));return h?h[1]:null};
+function goesWith(chosen,item){chosen=chosen.toLowerCase();item=item.toLowerCase();
+ if(chosen===item||NEUTRAL.test(item))return true;
+ if(/black|white|gr[ae]y|charcoal|beige|cream|ivory|tan\b|khaki|taupe|stone|oatmeal|silver|brown|camel/.test(chosen))return true;
+ const a=hueOf(chosen),b=hueOf(item);if(a===null||b===null)return false;
+ const gap=Math.abs((a-b+540)%360-180);return gap<=60||gap>=150}
+// How light each item's main colour is, read from its photo (lightest sorts first within a colour).
+const tones=new WeakMap(),toneJobs=new WeakSet();
+function readTones(rows,cards){if(toneJobs.has(rows)||!window.mainColours)return;toneJobs.add(rows);
+ Promise.all(rows.map(r=>new Promise(done=>{const t=document.createElement('template');t.innerHTML=cards.get(r);const src=t.content.querySelector('img')?.getAttribute('src');if(!src)return done();
+  const img=new Image();img.onload=()=>{try{const c=window.mainColours(img)[0];if(c)tones.set(r,.2126*c[0]+.7152*c[1]+.0722*c[2])}catch{}done()};img.onerror=done;img.src=src}))).then(()=>{if(allRows===rows){render();run()}})}
+const mainNames=rows=>[...new Set(rows.map(r=>list(colourOf(r))[0]).filter(Boolean))];
 function options(id,values){const m=new Map();values.forEach(v=>m.set(key(v),title(v)));$(`[data-f=${id}]`).innerHTML='<option value="">Any</option>'+[...m].sort((a,b)=>a[1].localeCompare(b[1])).map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('')}
 let urls=[],links=new Map(),only=null;
 const stemOf=v=>String(v).trim().toLowerCase().replace(/\.(jpe?g|png|webp)$/,'');
@@ -780,10 +786,10 @@ async function load(files,web){
    const temp=BANDS.filter(b=>lo<b[2]&&hi>b[1]).map(b=>b[0]).join(' ');
    const wet=/^y/i.test(r['Rain or snow friendly'])?'dry rain':'dry';
    const range=r['Min °C']===''&&r['Max °C']===''?'':`${r['Min °C']} to ${r['Max °C']}°C`;
-   const dl=[['Brand',r.Brand],['Colour',colourOf(r)],['Fabric / pattern',fabricOf(r)],['Wear for',r['Dress code']],['Season',r.Season],['Comfortable at',range],['Warmth',r.Warmth],['Rain or snow',r['Rain or snow friendly']],['Notes',r.Notes]].filter(([,v])=>String(v??'').trim()!=='').map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+   const dl=[['Fabric / pattern',fabricOf(r)]].filter(([,v])=>String(v??'').trim()!=='').map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
    const type=String(r.Folder).toLowerCase().trim();
    const n=links.get(stem)?.size||0,btn=n?`<button type="button" class="match" aria-label="Show matches (${n})" title="Show matches (${n})"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="8" r="4"/><circle cx="10" cy="8" r="4"/></svg></button>`:'';
-   return `<article data-id="${esc(stem)}" data-colour="${esc(list(colourOf(r)).map(key).join(' '))}" data-fabric="${esc(list(fabricOf(r)).map(key).join(' '))}" data-name="${esc(r.Type)}" data-brand="${esc(brand)}" data-search="${esc([r.Type,brand,look,fabricOf(r)].join(' ').toLowerCase())}" data-type="${esc(type)}" data-occasion="${occ}" data-season="${seasons(r.Season)}" data-temp="${temp}" data-weather="${wet}">${media}<div class="card-body"><details><summary><b>${esc(r.Type)}</b>${brand?`<span class="brand">${esc(brand)}</span>`:''}<span>${esc(look)}</span></summary><dl>${dl}</dl></details>${btn}</div></article>`};
+   return `<article data-pair="${esc(mainNames(rows).filter(c=>goesWith(c,list(colourOf(r))[0]||'')).map(key).join(' '))}" data-id="${esc(stem)}" data-colour="${esc(list(colourOf(r)).map(key).join(' '))}" data-fabric="${esc(list(fabricOf(r)).map(key).join(' '))}" data-name="${esc(r.Type)}" data-brand="${esc(brand)}" data-search="${esc([r.Type,brand,look,fabricOf(r)].join(' ').toLowerCase())}" data-type="${esc(type)}" data-occasion="${occ}" data-season="${seasons(r.Season)}" data-temp="${temp}" data-weather="${wet}">${media}<div class="card-body"><details><summary><b>${esc(r.Type)}</b>${brand?`<span class="brand">${esc(brand)}</span>`:''}<span>${esc(look)}</span></summary><dl>${dl}</dl></details>${btn}</div></article>`};
   const folder=r=>String(r.Folder).toLowerCase().trim();
   // Colour families follow a perceptual spectrum rather than alphabetical order.
   const COLOUR_FAMILIES=[
@@ -824,10 +830,10 @@ async function load(files,web){
   allRows=rows;const cards=new Map(rows.map(r=>[r,card(r)]));
   render=()=>{const g=$('#group').value,of=r=>groupLabel(r,g);
    const names=[...new Set(rows.map(of))];const order=g==='type'?[...new Set([...CATS,...names])]:g==='colour'?names.sort(colourCompare):g==='season'?names.sort((a,b)=>['Spring','Summer','Fall','Winter','All year'].indexOf(a)-['Spring','Summer','Fall','Winter','All year'].indexOf(b)):names.sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
-   const sorted=items=>{const mode=$('#sort').value;return [...items].sort((a,b)=>{if(mode==='default')return typeCompare(a,b);const val=(r,k)=>String(r[k]??'').trim();const num=(r,k)=>parseFloat(val(r,k))||0;let x='',y='';if(mode==='name'){x=val(a,'Type');y=val(b,'Type')}else if(mode==='brand'){x=val(a,'Brand');y=val(b,'Brand')}else if(mode==='colour'){return colourCompare(colourOf(a),colourOf(b))}else if(mode==='warmth'){return num(b,'Max °C')-num(a,'Max °C')}else if(mode==='cool'){return num(a,'Min °C')-num(b,'Min °C')}else if(mode==='recent'){x=val(a,'Date added')||val(a,'Date Added')||val(a,'Added');y=val(b,'Date added')||val(b,'Date Added')||val(b,'Added');return (Date.parse(y)||0)-(Date.parse(x)||0)}return x.localeCompare(y,undefined,{sensitivity:'base'})})};
+   const sorted=items=>{const mode=$('#sort').value;if(g==='colour'&&mode==='default'){readTones(rows,cards);return [...items].sort((a,b)=>(tones.get(b)??-1)-(tones.get(a)??-1)||typeCompare(a,b))}return [...items].sort((a,b)=>{if(mode==='default')return typeCompare(a,b);const val=(r,k)=>String(r[k]??'').trim();const num=(r,k)=>parseFloat(val(r,k))||0;let x='',y='';if(mode==='name'){x=val(a,'Type');y=val(b,'Type')}else if(mode==='brand'){x=val(a,'Brand');y=val(b,'Brand')}else if(mode==='colour'){return colourCompare(colourOf(a),colourOf(b))}else if(mode==='warmth'){return num(b,'Max °C')-num(a,'Max °C')}else if(mode==='cool'){return num(a,'Min °C')-num(b,'Min °C')}else if(mode==='recent'){x=val(a,'Date added')||val(a,'Date Added')||val(a,'Added');y=val(b,'Date added')||val(b,'Date Added')||val(b,'Added');return (Date.parse(y)||0)-(Date.parse(x)||0)}return x.localeCompare(y,undefined,{sensitivity:'base'})})};
    $('#closet').innerHTML=order.map(c=>{const items=sorted(rows.filter(r=>of(r)===c));return items.length?`<section id="sec-${esc(key(c||'other'))}"><div class="sec-head"><h2>${esc(c?cap(c):'Other')}</h2><span class="sec-count">${items.length}</span></div><div class="rail">${items.map(r=>cards.get(r)).join('')}</div></section>`:''}).join('')};
   options('colour',rows.flatMap(r=>list(colourOf(r))));
-  const colourSelect=$('[data-f=colour]');const colourOptions=[...colourSelect.options].slice(1).sort((a,b)=>colourCompare(a.textContent,b.textContent));colourOptions.forEach(o=>colourSelect.appendChild(o));options('fabric',rows.flatMap(r=>list(fabricOf(r))));render();
+  const colourSelect=$('[data-f=colour]');const colourOptions=[...colourSelect.options].slice(1).sort((a,b)=>colourCompare(a.textContent,b.textContent));colourOptions.forEach(o=>colourSelect.appendChild(o));options('fabric',rows.flatMap(r=>list(fabricOf(r))));options('pair',mainNames(rows));render();
   const extra=[...pics.keys()].filter(k=>!used.has(k));
   msg.textContent=['',bad.length?`Matches With names not found: ${bad.join(', ')}.`:''].join(' ');
   $('#controls').hidden=false;$('#jump').hidden=false;$('#weather-panel').hidden=false;$('#weather-panel').style.display='block';if($('.header-actions'))$('.header-actions').hidden=true;if(!weatherStarted){weatherStarted=true;loadTorontoWeather()}uxRestore();run();
@@ -1096,5 +1102,34 @@ catch(err){marks.innerHTML='';result.textContent="Couldn't read that photo. Tap 
 // Pop-up windows cover the page, so the wheel moves into whichever one is open.
 const place=()=>{const host=[...document.querySelectorAll('dialog[open]')].pop()||document.body;if(open.parentNode!==host)host.append(open,panel)};
 new MutationObserver(place).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});})();
+</script>
+<style>
+.swatches{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0;font-size:.78rem}
+.swatches i{width:24px;height:24px;border-radius:50%;border:1px solid #8888;box-shadow:inset 0 0 0 1px #fff6}
+</style>
+<script>
+(()=>{
+// Up to 3 main colours of a photo, skipping the white background around the item.
+function mainColours(img){
+ const k=Math.min(1,200/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+ const d=x.getImageData(0,0,w,h).data,bg=new Uint8Array(w*h),stack=[];
+ for(let i=0;i<w;i++)stack.push(i,(h-1)*w+i);for(let j=0;j<h;j++)stack.push(j*w,j*w+w-1);
+ while(stack.length){const n=stack.pop();if(bg[n]||Math.min(d[n*4],d[n*4+1],d[n*4+2])<244)continue;bg[n]=1;const px=n%w;if(px)stack.push(n-1);if(px<w-1)stack.push(n+1);if(n>=w)stack.push(n-w);if(n<w*(h-1))stack.push(n+w)}
+ let total=bg.reduce((t,v)=>t+1-v,0);if(total<w*h*.05){bg.fill(0);total=w*h}
+ const bins=new Map();for(let n=0;n<w*h;n++){if(bg[n]||bg[n-1]||bg[n+1]||bg[n-w]||bg[n+w])continue;const r=d[n*4],g=d[n*4+1],b=d[n*4+2],key=(r>>4)<<8|(g>>4)<<4|b>>4,v=bins.get(key)||[0,0,0,0];v[0]+=r;v[1]+=g;v[2]+=b;v[3]++;bins.set(key,v)}
+ const groups=[];for(const v of [...bins.values()].sort((a,b)=>b[3]-a[3])){const rgb=[0,1,2].map(i=>v[i]/v[3]),near=groups.find(g=>Math.hypot(...rgb.map((n,i)=>n-g.rgb[i]))<60);if(near)near.count+=v[3];else groups.push({rgb,count:v[3]})}
+ // Small prints and logos count if their colour is clearly different; faint shades of a bigger colour don't.
+ const shade=(a,b)=>{const hue=([r,g,bl])=>{const m=Math.max(r,g,bl),q=m-Math.min(r,g,bl);return q<30?null:((m===r?(g-bl)/q:m===g?(bl-r)/q+2:(r-g)/q+4)*60+360)%360},x=hue(a),y=hue(b);
+  if(x===null&&y===null)return Math.hypot(...a.map((n,i)=>n-b[i]))<100;return x!==null&&y!==null&&Math.abs((x-y+540)%360-180)<20};
+ const chosen=[];for(const g of groups.sort((a,b)=>b.count-a.count)){if(chosen.length===3||g.count<total*.015)break;if(g.count<total*.15&&chosen.some(c=>shade(c.rgb,g.rgb)))continue;chosen.push(g)}
+ return chosen.map(g=>g.rgb.map(Math.round))}
+window.mainColours=mainColours;
+document.addEventListener('toggle',e=>{const box=e.target;if(!box.open||!box.closest('article')||box.querySelector('.swatches'))return;
+ const img=box.closest('article').querySelector('img');if(!img)return;
+ const row=document.createElement('div');row.className='swatches';box.querySelector('summary').after(row);
+ const fill=()=>{try{row.innerHTML='<span>Main colours</span>'+mainColours(img).map(c=>`<i style="background:rgb(${c})" role="img" aria-label="rgb(${c})"></i>`).join('')}catch(err){row.remove()}};
+ if(img.complete&&img.naturalWidth)fill();else{img.loading='eager';img.addEventListener('load',fill,{once:true})}},true);
+})();
 </script>
 </body></html>
