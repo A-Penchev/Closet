@@ -789,7 +789,7 @@ async function load(files,web){
    const dl=[['Fabric / pattern',fabricOf(r)]].filter(([,v])=>String(v??'').trim()!=='').map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
    const type=String(r.Folder).toLowerCase().trim();
    const n=links.get(stem)?.size||0,btn=n?`<button type="button" class="match" aria-label="Show matches (${n})" title="Show matches (${n})"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="8" r="4"/><circle cx="10" cy="8" r="4"/></svg></button>`:'';
-   return `<article data-pair="${esc(mainNames(rows).filter(c=>goesWith(c,list(colourOf(r))[0]||'')).map(key).join(' '))}" data-id="${esc(stem)}" data-colour="${esc(list(colourOf(r)).map(key).join(' '))}" data-fabric="${esc(list(fabricOf(r)).map(key).join(' '))}" data-name="${esc(r.Type)}" data-brand="${esc(brand)}" data-search="${esc([r.Type,brand,look,fabricOf(r)].join(' ').toLowerCase())}" data-type="${esc(type)}" data-occasion="${occ}" data-season="${seasons(r.Season)}" data-temp="${temp}" data-weather="${wet}">${media}<div class="card-body"><details><summary><b>${esc(r.Type)}</b>${brand?`<span class="brand">${esc(brand)}</span>`:''}<span>${esc(look)}</span></summary><dl>${dl}</dl></details>${btn}</div></article>`};
+   return `<article data-pair="${esc(mainNames(rows).filter(c=>goesWith(c,list(colourOf(r))[0]||'')).map(key).join(' '))}" data-id="${esc(stem)}" data-colour="${esc(list(colourOf(r)).map(key).join(' '))}" data-fabric="${esc(list(fabricOf(r)).map(key).join(' '))}" data-name="${esc(r.Type)}" data-brand="${esc(brand)}" data-search="${esc([r.Type,brand,look,fabricOf(r)].join(' ').toLowerCase())}" data-type="${esc(type)}" data-occasion="${occ}" data-season="${seasons(r.Season)}" data-temp="${temp}" data-weather="${wet}">${media}<div class="card-body"><details><summary><b>${esc(r.Type)}</b>${brand?`<span class="brand">${esc(brand)}</span>`:''}<span>${esc(look)}</span></summary><dl>${dl}</dl><button type="button" class="build-with">Build an outfit with this</button></details>${btn}</div></article>`};
   const folder=r=>String(r.Folder).toLowerCase().trim();
   // Colour families follow a perceptual spectrum rather than alphabetical order.
   const COLOUR_FAMILIES=[
@@ -975,6 +975,16 @@ function preview(choices,editable){return SLOTS.map(([slot,label])=>{const ids=s
 $('#outfit-open').onclick=()=>{$('#studio').showModal();renderStudio()};$('#studio-close').onclick=()=>$('#studio').close();$('#studio-search').oninput=renderStudio;
 $('#studio-tabs').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;const cat=b.dataset.cat;activeSlot=(cat==='tops'||cat==='outerwear')?[cat,cat+'2'].find(k=>!picks[k])||cat:cat;renderStudio()};
 $('#studio-dress').onclick=e=>{const b=e.target.closest('[data-dress]');if(!b)return;dressFilter=b.dataset.dress;$$('#studio-dress button').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b)});renderStudio()};
+// Start a fresh studio outfit from one item.
+document.addEventListener('click',e=>{const button=e.target.closest('.build-with');if(!button)return;const id=button.closest('article').dataset.id,r=rowFor(id);if(!r)return;
+ const folder=String(r.Folder).toLowerCase().trim(),slot=folder==='tops'&&isLayer(r)?'tops2':folder;
+ if(!SLOTS.some(([k])=>k===slot))return;
+ weatherRules=false;picks={};dressFilter='';$('#studio-search').value='';
+ $$('#studio-dress button').forEach(b=>{b.classList.toggle('active',!b.dataset.dress);b.setAttribute('aria-pressed',!b.dataset.dress)});
+ let note='';
+ if(allowed(picks,slot,id)){if(slot==='accessories')picks.accessories=[id];else picks[slot]=id;activeSlot=['tops','bottoms','shoes'].find(k=>!picks[k])}
+ else{activeSlot=accessoryKind(r)==='belt'?'bottoms':'tops';note=`Pick ${activeSlot==='bottoms'?'trousers or jeans':'a dress shirt'} first, then add this ${String(r.Type).toLowerCase()} under Accessories.`}
+ $('#studio').showModal();renderStudio();if(note)$('#studio-hint').textContent=note});
 $('#studio-items').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b||b.disabled)return;const id=b.dataset.pick;if(!allowed(picks,activeSlot,id))return;if(activeSlot==='accessories'){(picks.accessories??=[]).push(id)}else picks[activeSlot]=id;if(activeSlot==='tops'&&!picks.bottoms)activeSlot='bottoms';else if(activeSlot==='outerwear'&&!picks.outerwear2)activeSlot='outerwear2';renderStudio()};
 $('#studio-preview').onclick=e=>{const rm=e.target.closest('[data-remove]');if(rm){if(rm.dataset.remove==='accessories')picks.accessories=accessoryList(picks).filter(id=>id!==rm.dataset.id);else delete picks[rm.dataset.remove];picks=sanitize(picks);renderStudio();return}const slot=e.target.closest('[data-slot]');if(slot){activeSlot=slot.dataset.slot;renderStudio()}};
 $('#studio-preview').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-slot]')){e.preventDefault();e.target.click()}};
@@ -1060,6 +1070,7 @@ body:has(#wheel-open.picking) img{cursor:pointer!important}
 @media(max-height:500px){#wheel-panel{top:8px;bottom:auto;right:76px;max-height:calc(100dvh - 16px)}#wheel-face{max-width:220px}#wheel-panel p{display:none}}
 #wheel-open,#wheel-pick{touch-action:manipulation;-webkit-appearance:none;appearance:none;min-height:44px}
 @media(hover:hover) and (pointer:fine){body:has(#wheel-open.picking),body:has(#wheel-open.picking) *,body:has(#wheel-open.picking) article img{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M2%2022l1-4L13%208l3%203L6%2021z%20M12%205l7%207%20M15%208l3-4a2%202%200%20013%203l-4%203%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M2%2022l1-4L13%208l3%203L6%2021z%20M12%205l7%207%20M15%208l3-4a2%202%200%20013%203l-4%203%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") 3 29,crosshair!important}}
+.build-with{width:100%;margin:10px 0 2px;padding:8px;border-radius:30px;border:1px solid #c49a45;background:var(--green,#2f5a45);color:#fff;cursor:pointer;font-size:.8rem;touch-action:manipulation}
 </style>
 <button id="wheel-open" type="button" aria-label="Colour wheel" title="Colour wheel" aria-expanded="false"></button>
 <div id="wheel-panel" hidden role="region" aria-label="Colour wheel">
